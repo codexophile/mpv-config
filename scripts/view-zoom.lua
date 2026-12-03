@@ -137,12 +137,15 @@ local function pan_by(fx, fy)
 end
 
 --- Toggle between fit-to-window and 100% (1:1 native pixels).
-local function toggle()
+local function toggle(maximiz)
     local g = get_geometry()
     if not g then return end
     if mp.get_property_number("video-zoom", 0) > 0.001 then
         reset()
     else
+        if maximiz then
+            mp.set_property_bool("window-maximized", true)
+        end
         local native = math.log(g.dw / g.bw) / math.log(2)
         if native < 0.05 then native = opts.fallback_zoom end
         apply(g, native, 0, 0)
@@ -189,6 +192,7 @@ local function num_arg(arg, default)
 end
 
 mp.register_script_message("toggle", toggle)
+mp.register_script_message("maximize-then-toggle", function() toggle(true) end)
 mp.register_script_message("reset", function() reset(); show_osd() end)
 
 --- Zoom in. Optional arg: log2 step (default: 2 x zoom_step).
